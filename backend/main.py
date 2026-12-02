@@ -133,6 +133,16 @@ class TaskSyncRequestSchema(BaseModel):
 
 # --- Endpoints ---
 
+@app.get("/")
+def root():
+    return {
+        "status": "running",
+        "service": "ERPNext AI Meeting FastAPI Backend",
+        "docs": "/docs",
+        "health": "/api/health",
+        "frontend_url": FRONTEND_URL,
+    }
+
 @app.get("/api/health")
 def health_check():
     return {"status": "healthy", "service": "FastAPI Demo Backend", "time": datetime.datetime.now().isoformat()}
