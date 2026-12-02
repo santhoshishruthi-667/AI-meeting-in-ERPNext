@@ -1,10 +1,8 @@
 import axios from 'axios';
 
-const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, '');
-
 function resolveApiBaseUrl(url) {
-  if (!url) return 'http://localhost:8000';
-  let normalized = url;
+  if (!url) return '';
+  let normalized = url.trim().replace(/\/+$/, '');
   if (!normalized.startsWith('http://') && !normalized.startsWith('https://')) {
     if (normalized.startsWith('localhost') || normalized.startsWith('127.0.0.1')) {
       normalized = `http://${normalized}`;
@@ -17,13 +15,39 @@ function resolveApiBaseUrl(url) {
   return normalized;
 }
 
-export const API_BASE_URL = resolveApiBaseUrl(rawApiUrl);
+export function getApiBaseUrl() {
+  const envUrl = resolveApiBaseUrl(process.env.NEXT_PUBLIC_API_URL || '');
+  if (envUrl) {
+    return envUrl;
+  }
+
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      if (host.endsWith('.onrender.com')) {
+        const backendHost = host.includes('-frontend')
+          ? host.replace('-frontend', '-backend')
+          : 'erpnext-ai-meeting-backend.onrender.com';
+        return `https://${backendHost}`;
+      }
+      return 'https://erpnext-ai-meeting-backend.onrender.com';
+    }
+  }
+
+  return 'http://localhost:8000';
+}
+
+export const API_BASE_URL = getApiBaseUrl();
 
 const apiClient = axios.create({
-  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+apiClient.interceptors.request.use((config) => {
+  config.baseURL = getApiBaseUrl();
+  return config;
 });
 
 export const getProjects = async () => {

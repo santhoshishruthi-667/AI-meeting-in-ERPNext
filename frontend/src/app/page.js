@@ -7,7 +7,7 @@ import MeetingRoom from '../components/MeetingRoom';
 import AIExtraction from '../components/AIExtraction';
 import ERPNextSyncHub from '../components/ERPNextSyncHub';
 import ERPNextConfigModal from '../components/ERPNextConfigModal';
-import { API_BASE_URL, getProjects, getMeetings, getMeetingById, updateMeeting, getERPConfig, extractAITasks } from '../services/api';
+import { getApiBaseUrl, getProjects, getMeetings, getMeetingById, updateMeeting, getERPConfig, extractAITasks } from '../services/api';
 
 export default function Home() {
   const [activeStep, setActiveStep] = useState(1);
@@ -21,9 +21,11 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [sharedLinkNotice, setSharedLinkNotice] = useState(null);
 
-  const apiEndpoint = API_BASE_URL;
+  const [apiEndpoint, setApiEndpoint] = useState('...');
 
   const loadInitialData = async () => {
+    const resolvedEndpoint = getApiBaseUrl();
+    setApiEndpoint(resolvedEndpoint);
     setLoading(true);
     setError(null);
     try {
@@ -63,7 +65,7 @@ export default function Home() {
       }
     } catch (err) {
       console.error('Failed to load from FastAPI backend:', err);
-      setError(`Could not connect to FastAPI backend at ${apiEndpoint}. (If hosted on Render free tier, the backend may take ~30–50s to wake up.)`);
+      setError(`Could not connect to FastAPI backend at ${resolvedEndpoint}. (If hosted on Render free tier, the backend may take ~30–50s to wake up.)`);
     } finally {
       setLoading(false);
     }
