@@ -1,9 +1,23 @@
 import axios from 'axios';
 
-const rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-const API_BASE_URL = rawApiUrl.startsWith('http://') || rawApiUrl.startsWith('https://')
-  ? rawApiUrl
-  : `https://${rawApiUrl}`;
+const rawApiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000').trim().replace(/\/+$/, '');
+
+function resolveApiBaseUrl(url) {
+  if (!url) return 'http://localhost:8000';
+  let normalized = url;
+  if (!normalized.startsWith('http://') && !normalized.startsWith('https://')) {
+    if (normalized.startsWith('localhost') || normalized.startsWith('127.0.0.1')) {
+      normalized = `http://${normalized}`;
+    } else if (!normalized.includes('.')) {
+      normalized = `https://${normalized}.onrender.com`;
+    } else {
+      normalized = `https://${normalized}`;
+    }
+  }
+  return normalized;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl(rawApiUrl);
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,

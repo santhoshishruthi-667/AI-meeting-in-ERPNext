@@ -14,10 +14,7 @@ services:
       - key: PYTHON_VERSION
         value: 3.11.9
       - key: FRONTEND_URL
-        fromService:
-          type: web
-          name: erpnext-ai-meeting-frontend
-          property: host
+        value: https://erpnext-ai-meeting-frontend.onrender.com
 
   # -----------------------------------------------------------
   # 2. Next.js Frontend Service
@@ -34,7 +31,4 @@ services:
       - key: NODE_VERSION
         value: 20.18.0
       - key: NEXT_PUBLIC_API_URL
-        fromService:
-          type: web
-          name: erpnext-ai-meeting-backend
-          property: host
+        value: https://erpnext-ai-meeting-backend.onrender.com

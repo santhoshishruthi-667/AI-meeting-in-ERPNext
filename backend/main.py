@@ -12,7 +12,12 @@ import os
 
 raw_frontend = os.environ.get("FRONTEND_URL", "http://localhost:3000").strip().rstrip("/")
 if raw_frontend and not (raw_frontend.startswith("http://") or raw_frontend.startswith("https://")):
-    FRONTEND_URL = f"https://{raw_frontend}"
+    if raw_frontend.startswith("localhost") or raw_frontend.startswith("127.0.0.1"):
+        FRONTEND_URL = f"http://{raw_frontend}"
+    elif "." not in raw_frontend:
+        FRONTEND_URL = f"https://{raw_frontend}.onrender.com"
+    else:
+        FRONTEND_URL = f"https://{raw_frontend}"
 else:
     FRONTEND_URL = raw_frontend
 

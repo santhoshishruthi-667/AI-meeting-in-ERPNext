@@ -7,7 +7,7 @@ import MeetingRoom from '../components/MeetingRoom';
 import AIExtraction from '../components/AIExtraction';
 import ERPNextSyncHub from '../components/ERPNextSyncHub';
 import ERPNextConfigModal from '../components/ERPNextConfigModal';
-import { getProjects, getMeetings, getMeetingById, updateMeeting, getERPConfig, extractAITasks } from '../services/api';
+import { API_BASE_URL, getProjects, getMeetings, getMeetingById, updateMeeting, getERPConfig, extractAITasks } from '../services/api';
 
 export default function Home() {
   const [activeStep, setActiveStep] = useState(1);
@@ -21,54 +21,58 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [sharedLinkNotice, setSharedLinkNotice] = useState(null);
 
-  const apiEndpoint = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const apiEndpoint = API_BASE_URL;
 
-  useEffect(() => {
-    async function loadInitialData() {
-      try {
-        const pList = await getProjects();
-        setProjects(pList);
+  const loadInitialData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const pList = await getProjects();
+      setProjects(pList);
 
-        const mList = await getMeetings();
-        setMeetings(mList);
+      const mList = await getMeetings();
+      setMeetings(mList);
 
-        const cfg = await getERPConfig();
-        setErpConfig(cfg);
+      const cfg = await getERPConfig();
+      setErpConfig(cfg);
 
-        // Check for shareable meeting link URL parameter ?meetingId=MEET-XXXX
-        if (typeof window !== 'undefined') {
-          const urlParams = new URLSearchParams(window.location.search);
-          const meetingIdParam = urlParams.get('meetingId') || urlParams.get('m');
-          if (meetingIdParam) {
-            let found = mList.find(m => m.id.toLowerCase() === meetingIdParam.toLowerCase());
-            if (!found) {
-              try {
-                found = await getMeetingById(meetingIdParam);
-              } catch (e) {
-                console.warn('Meeting not found via API:', meetingIdParam);
-              }
+      // Check for shareable meeting link URL parameter ?meetingId=MEET-XXXX
+      if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        const meetingIdParam = urlParams.get('meetingId') || urlParams.get('m');
+        if (meetingIdParam) {
+          let found = mList.find(m => m.id.toLowerCase() === meetingIdParam.toLowerCase());
+          if (!found) {
+            try {
+              found = await getMeetingById(meetingIdParam);
+            } catch (e) {
+              console.warn('Meeting not found via API:', meetingIdParam);
             }
-            if (found) {
-              setActiveMeeting(found);
-              setActiveStep(2);
-              setSharedLinkNotice(`Joined meeting "${found.title}" via shared link!`);
-              if (found.transcript && found.transcript.length > 0) {
-                extractAITasks(found.transcript, found.project, found.projectName, found.attendees || [])
-                  .then(tasks => setExtractedTasks(tasks))
-                  .catch(e => console.error(e));
-              }
+          }
+          if (found) {
+            setActiveMeeting(found);
+            setActiveStep(2);
+            setSharedLinkNotice(`Joined meeting "${found.title}" via shared link!`);
+            if (found.transcript && found.transcript.length > 0) {
+              extractAITasks(found.transcript, found.project, found.projectName, found.attendees || [])
+                .then(tasks => setExtractedTasks(tasks))
+                .catch(e => console.error(e));
             }
           }
         }
-      } catch (err) {
-        console.error('Failed to load from FastAPI backend:', err);
-        setError(`Could not connect to FastAPI backend at ${apiEndpoint}.`);
-      } finally {
-        setLoading(false);
       }
+    } catch (err) {
+      console.error('Failed to load from FastAPI backend:', err);
+      setError(`Could not connect to FastAPI backend at ${apiEndpoint}. (If hosted on Render free tier, the backend may take ~30–50s to wake up.)`);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     loadInitialData();
-  }, [apiEndpoint]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSelectMeeting = async (meeting) => {
     setActiveMeeting(meeting);
@@ -136,8 +140,14 @@ export default function Home() {
       />
 
       {error && (
-        <div className="bg-rose-500/10 border-b border-rose-500/20 p-3 text-center text-xs text-rose-300 font-mono">
-          ⚠️ {error}
+        <div className="bg-rose-500/10 border-b border-rose-500/20 p-3 text-center text-xs text-rose-300 font-mono flex items-center justify-center gap-3">
+          <span>⚠️ {error}</span>
+          <button
+            onClick={loadInitialData}
+            className="px-2.5 py-1 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 rounded-lg text-rose-200 font-semibold transition"
+          >
+            Retry
+          </button>
         </div>
       )}
 
