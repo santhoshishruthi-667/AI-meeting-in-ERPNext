@@ -7,7 +7,7 @@ export const INITIAL_MEETINGS = [
     date: new Date().toISOString().split('T')[0],
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     duration: '45 mins',
-    gmeetLink: 'https://meet.google.com/xyz-abc-erp',
+    gmeetLink: 'https://meet.google.com/new',
     status: 'Scheduled',
     organizer: 'Host',
     attendees: [],

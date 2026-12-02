@@ -60,10 +60,7 @@ export default function MeetingCreation({ meetings, onSelectMeeting, onMeetingCr
     e.preventDefault();
     let link = customMeetUrl.trim();
     if (!link) {
-      const seg1 = Math.random().toString(36).substring(2, 5);
-      const seg2 = Math.random().toString(36).substring(2, 6);
-      const seg3 = Math.random().toString(36).substring(2, 5);
-      link = `https://meet.google.com/${seg1}-${seg2}-${seg3}`;
+      link = 'https://meet.google.com/new';
     } else if (!link.startsWith('http://') && !link.startsWith('https://')) {
       link = link.startsWith('meet.google.com/') ? `https://${link}` : `https://meet.google.com/${link}`;
     }
@@ -95,7 +92,7 @@ export default function MeetingCreation({ meetings, onSelectMeeting, onMeetingCr
       return;
     }
 
-    const link = createdGMeetLink || `https://meet.google.com/${Math.random().toString(36).substring(2, 5)}-${Math.random().toString(36).substring(2, 6)}-${Math.random().toString(36).substring(2, 5)}`;
+    const link = createdGMeetLink || 'https://meet.google.com/new';
     const activeMeeting = {
       id: `MEET-LIVE-${Date.now().toString().slice(-4)}`,
       title: formData.title,
@@ -325,7 +322,7 @@ export default function MeetingCreation({ meetings, onSelectMeeting, onMeetingCr
             <div className="p-3.5 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
               <div className="text-[11px] text-slate-400">Google Meet URL:</div>
               <div className="text-xs font-mono text-emerald-400 truncate bg-emerald-500/10 px-2.5 py-1.5 rounded-lg border border-emerald-500/20">
-                {createdGMeetLink || 'https://meet.google.com/abc-defg-hij'}
+                {createdGMeetLink || 'https://meet.google.com/new'}
               </div>
             </div>
 

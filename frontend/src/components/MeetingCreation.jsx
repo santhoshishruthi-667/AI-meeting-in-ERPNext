@@ -125,7 +125,7 @@ export default function MeetingCreation({ meetings, projects, onSelectMeeting, o
 
   const activeVideoUrl = createdMeeting?.platform === 'jitsi'
     ? (createdMeeting.jitsiLink || `https://meet.jit.si/${createdMeeting.jitsiRoomName || 'room'}`)
-    : (createdMeeting?.googleMeetLink || 'https://meet.google.com');
+    : (createdMeeting?.googleMeetLink || 'https://meet.google.com/new');
 
   const handleCopyMeet = () => {
     if (activeVideoUrl) {
@@ -276,9 +276,12 @@ Agenda: ${createdMeeting.agenda || 'Project sync & task extraction.'}`;
                   type="text"
                   value={customMeetUrl}
                   onChange={e => setCustomMeetUrl(e.target.value)}
-                  placeholder="e.g. https://meet.google.com/abc-defg-hij (auto-generated if empty)"
+                  placeholder="Paste a real Google Meet URL, or leave empty to create a live room via meet.google.com/new"
                   className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-emerald-400 font-mono focus:outline-none focus:border-emerald-500"
                 />
+                <p className="text-[10px] text-slate-400 mt-1">
+                  Leave blank to launch a live Google Meet room (<code className="text-emerald-400">meet.google.com/new</code>), or paste an existing meeting link from Google Calendar.
+                </p>
               </div>
             ) : (
               <div>

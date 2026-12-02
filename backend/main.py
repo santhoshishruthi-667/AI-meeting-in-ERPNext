@@ -54,8 +54,8 @@ MEETINGS_DB: List[Dict[str, Any]] = [
         "time": datetime.datetime.now().strftime("%H:%M"),
         "duration": "45 mins",
         "platform": "google_meet",
-        "googleMeetLink": "https://meet.google.com/aie-rpne-xtm",
-        "meetingUrl": "https://meet.google.com/aie-rpne-xtm",
+        "googleMeetLink": "https://meet.google.com/new",
+        "meetingUrl": "https://meet.google.com/new",
         "jitsiRoomName": "ERPNext_AI_Meeting_MEET-DEMO-01",
         "jitsiLink": "https://meet.jit.si/ERPNext_AI_Meeting_MEET-DEMO-01",
         "appLink": f"{FRONTEND_URL}/?meetingId=MEET-DEMO-01",
@@ -162,15 +162,13 @@ def get_meeting(meeting_id: str):
         raise HTTPException(status_code=404, detail="Meeting not found")
     return meeting
 
-def generate_meet_code() -> str:
-    def rand_letters(n):
-        return ''.join(random.choices(string.ascii_lowercase, k=n))
-    return f"https://meet.google.com/{rand_letters(3)}-{rand_letters(4)}-{rand_letters(3)}"
-
 def normalize_google_meet_link(link: Optional[str]) -> str:
-    if not link or not link.strip() or "new" in link.lower() or "erp-next-ai" in link.lower():
-        return generate_meet_code()
+    if not link or not link.strip():
+        return "https://meet.google.com/new"
     clean = link.strip()
+    lower = clean.lower().rstrip("/")
+    if lower in ("new", "meet.google.com/new", "https://meet.google.com/new", "http://meet.google.com/new") or "erp-next-ai" in lower:
+        return "https://meet.google.com/new"
     if clean.startswith("http://") or clean.startswith("https://"):
         return clean
     if clean.startswith("meet.google.com/"):
